@@ -1,12 +1,15 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto'
 import fs from 'fs'
 import { cookies } from 'next/headers'
+import os from 'os'
 import path from 'path'
 import { toPublicUser, USER_ACCOUNTS, type PublicUser, type UserAccount } from './accounts'
 
 const COOKIE_NAME = 'bizops_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
-const DATA_DIR = path.join(process.cwd(), '.bizops-data')
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'bizops-data')
+  : path.join(process.cwd(), '.bizops-data')
 const SECRET_FILE = path.join(DATA_DIR, 'session.key')
 
 let cachedSecret: Buffer | null = null
@@ -16,6 +19,15 @@ function getSessionSecret(): Buffer {
   const envSecret = process.env.BIZOPS_SESSION_SECRET?.trim()
   if (envSecret) {
     cachedSecret = Buffer.from(envSecret, 'utf8')
+    return cachedSecret
+  }
+  if (process.env.VERCEL) {
+    // Keep a consistent signing key across Vercel serverless invocations when no custom secret is set.
+    const seed =
+      process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+      process.env.VERCEL_URL ||
+      'ms-apac-bizops-vercel-session-key'
+    cachedSecret = createHash('sha256').update(seed).digest()
     return cachedSecret
   }
   fs.mkdirSync(DATA_DIR, { recursive: true })

@@ -1,4 +1,5 @@
 import fs from 'fs'
+import os from 'os'
 import path from 'path'
 import type { Country, Line, PO } from './bizops'
 
@@ -39,7 +40,9 @@ type PersistedStore = {
 }
 
 const STORE_VERSION = 2
-const DATA_DIR = path.join(process.cwd(), '.bizops-data')
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'bizops-data')
+  : path.join(process.cwd(), '.bizops-data')
 const STORE_FILE = path.join(DATA_DIR, 'simulation.json')
 
 const STARTER_LINES: Line[] = [
