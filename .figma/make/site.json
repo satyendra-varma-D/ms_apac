@@ -1,0 +1,10 @@
+{
+  "description": "Manage APAC budgets and purchase orders across data centers with role-based workflows for requesters, country leads, Buy Desk, and Finance.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
